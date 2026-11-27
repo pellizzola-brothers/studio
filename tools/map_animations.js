@@ -8,7 +8,7 @@
  * The rules are convert.py's own:
  *  - each folder in its source list is one or more rows: a folder whose entries
  *    are all subfolders gives one row per subfolder, sorted; any other folder is
- *    one row;
+ *    one row; a lone file in the list is a one-frame row;
  *  - a row's frames are the PNGs under it in walk order: a directory before its
  *    subdirectories, files sorted within each directory; a frame's x is the sum
  *    of the widths before it, and a row's y the sum of the heights of the rows
@@ -26,13 +26,14 @@ const {BUILTIN_ANIMATIONS} = require('../builtin_animations');
 const ROOT = path.join(__dirname, '..');
 const TEX = path.join(ROOT, 'textures');
 
-/* The catalog id each texture folder's row is drawn for.  Plant is in the sheet
- * but not placed, so it has none. A folder missing from here is an error: a new
- * row has to be named before the catalog can use it. */
+/* The catalog id each texture folder's (or lone file's) row is drawn for. A
+ * source missing from here is an error: a new row has to be named before the
+ * catalog can use it. */
 const IDS = {
 	bullet: 'bullet', chapeleira: 'chapeleira', pranta: 'pranta',
 	tux: 'pinguim', coin: 'coin', energy_drink: 'soda', pizza: 'pizza',
-	plant: null, pellizzola: cat.PLAYER_DEF
+	plant: 'planta', pellizzola: cat.PLAYER_DEF,
+	'03.png': 'exclamation', '04.png': 'arrow', '08.png': 'ice_exclamation', '11.png': 'end'
 };
 
 /* convert.py's own source lists, read from the file so they cannot drift. */
@@ -50,6 +51,8 @@ const isdir = p => fs.statSync(p).isDirectory();
 /* rows_of(): one folder per row, or the folder itself. */
 function groupsOf(folder)
 {
+	if (!isdir(folder))
+		return [folder];
 	const entries = fs.readdirSync(folder).filter(e => !e.startsWith('.')).sort();
 	if (entries.length && entries.every(e => isdir(path.join(folder, e))))
 		return entries.map(e => path.join(folder, e));
@@ -65,6 +68,8 @@ const SKIPS = [...fs.readFileSync(path.join(TEX, 'convert.py'), 'utf8')
  * sorted, as {file, dir}, minus the files convert.py skips. */
 function framesOf(folder)
 {
+	if (!isdir(folder))
+		return [{file: folder, dir: folder}];
 	const dirs = [];
 	(function visit(d) {
 		dirs.push(d);
@@ -150,8 +155,6 @@ function mapped()
 			if (!(key in IDS))
 				throw new Error('no catalog id for texture folder "' + key + '"; add it to IDS');
 			const id = IDS[key];
-			if (!id)
-				continue;
 			rows[id] = {kind: kind, row: sheets[kind].indexOf(row), frame: row.h, folder: key};
 			const anims = animationsOf(row);
 			if (Object.keys(anims).length)
@@ -186,7 +189,7 @@ function render(table)
 function problems(m)
 {
 	const out = [];
-	for (const e of cat.ENTS.concat(cat.ITEMS)) {
+	for (const e of cat.BUILTINS) {
 		if (e.sheet !== 'builtin' && e.sheet !== 'player')
 			continue;
 		const r = m.rows[e.id];
@@ -203,7 +206,7 @@ function problems(m)
 		if (!size || size.w !== w || size.h !== h)
 			out.push(kind + '.png is ' + (size ? size.w + 'x' + size.h : 'unreadable') + ', textures say ' + w + 'x' + h);
 	}
-	for (const e of cat.ENTS.concat(cat.ITEMS))
+	for (const e of cat.BUILTINS)
 		if (e.file && !fs.existsSync(path.join(TEX, e.file)))
 			out.push(e.id + ': ' + e.file + ' is not in textures/');
 	if (json(m.table) !== json(BUILTIN_ANIMATIONS))

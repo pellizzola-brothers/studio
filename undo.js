@@ -95,6 +95,7 @@ Undo.end = function ()
 	if (!s)
 		return;
 	Undo.step = null;
+	const pruned = prunescripts();		/* app.js: part of this same step */
 	s.after = shot();
 	if (!s.cells.length && same(s.before, s.after))
 		return;				/* the gesture changed nothing */
@@ -110,6 +111,8 @@ Undo.end = function ()
 		App.syncmenu();
 	if (App.review)
 		App.review();
+	if (pruned)				/* file list, tabs, models, inspector */
+		App.refresh({scripts: true, defs: true});
 };
 
 /* UX-12: abort the step currently open, reverting whatever it had already

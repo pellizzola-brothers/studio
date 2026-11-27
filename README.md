@@ -187,7 +187,7 @@ level.lvl
 
 **The background** is `background.png`. The inspector's **replace** button takes any common image format and converts it to PNG at the current background's size, either stretched (**resize**) or scaled to cover and trimmed (**crop**).
 
-**Blocks** live in `scenes`. **Enemies and collectibles** (pizza, coins, soda) are entities — dragged into place like the enemies, not painted as tiles.
+**Blocks** live in `scenes`. **Enemies and collectibles** (pizza, coins, soda) are entities — dragged into place like the enemies, not painted as tiles. So are the arrow, both exclamation blocks and the end flag, which the palette still lists with the blocks.
 
 ## Workflow
 

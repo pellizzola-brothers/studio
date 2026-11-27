@@ -99,10 +99,10 @@ level.lvl
   entity are written; an all-empty level is refused. `read()` re-expands to the
   540-wide grid (`scenes()`/`unscenes()` in `lvl.js`); the legacy `block_data`
   form still opens.
-- Blocks are the only thing in `block_data`. Enemies *and* interactives both
-  live in `entities`.
-- A built-in script is a bare name (`chapeleira_ai`); a level's own script is
-  a path into the archive (`scripts/walker.lua`).
+- Tile blocks are the only thing in `block_data`. Enemies, interactives *and*
+  the block entities (below) live in `entities`.
+- A built-in script is a bare name (`chapeleira_ai`, `flag_end.lua`); a
+  level's own script is a path into the archive (`scripts/walker.lua`).
 - Every definition carries `sheet` and `row`, none empty. `sheet` is
   `"builtin"` (the textures repo's `sheets/entities.png`), `"player"`
   (`sheets/player.png`) or `"custom"` (`sheet.png` at the archive's root).
@@ -140,9 +140,9 @@ level.lvl
   PNGs in it in walk order (a folder's own files, then its subfolders in
   alphanumeric order, so animations come after the regular sprites), packed
   left to right with no padding, and each row starts where the previous one
-  ends. A row's frame `i` is therefore at `x = i * frame`, and its `row` is the
-  folder's index among the rows packed, in that order (`ENTS`/`ITEMS` in
-  `catalog.js`); a folder `convert.py` skips, like `enemies/erick`, takes none. The frame
+  ends. A lone file in a source list is a one-frame row. A row's frame `i` is therefore at `x = i * frame`, and its `row` is the
+  folder's index among the rows packed, in that order (`ENTS`/`ITEMS`/
+  `BLOCKENTS` in `catalog.js`); a folder `convert.py` skips, like `enemies/erick`, takes none. The frame
   offsets of the built-in animations live in `builtin_animations.js`, which
   `npm run map_animations` generates from those folders (each animation named
   after its folder; every built-in is `idle`, its 00 sprite, and a folder with
@@ -201,11 +201,13 @@ off the very start "fit scene" exists to jump to.
 
 **Sprite sheets: the catalog names the row, the sheet only verifies it.**
 Pixels cannot say that row 1 of `entities.png` is the chapeleira, so
-`ENTS`/`ITEMS` in `catalog.js` carry `sheet`/`row`/`frame` for each built-in -
-a contract like a block id and its column. `checksheets()` (run once at boot,
-`app.js`) reads each real sheet with `sheetrows()` (alpha scan, canvas) and
-reports a different row count or a row taller than its `frame` in the status
-bar, so a regenerated sheet that moved a row is noticed. Sprites themselves
+`ENTS`/`ITEMS`/`BLOCKENTS` (together `BUILTINS`) in `catalog.js` carry
+`sheet`/`row`/`frame` for each built-in - a contract like a block id and its
+column. `checksheets()` (run once at boot, `app.js`) reports in the status bar
+a sheet too short for the rows named, or a blocks sheet of the wrong width.
+It checks sizes only: block sprites are full-bleed, so rows cannot be told
+apart by alpha. `npm run map_animations -- --check` is what checks each row
+against its source folder or file. Sprites themselves
 are still drawn from the individual files in `textures/`; only a *custom*
 definition is drawn from a slice of `sheet.png` (`artof()` in `catalog.js`,
 `blit()` in `grid.js`, `sliceurl()` in `panel.js`). A custom definition that
@@ -224,7 +226,8 @@ in `catalog.js`, IHDR only - no decoder in the main process).
 
 **Block ids are part of the format.** A block's id is its column in
 `textures/sheets/blocks.png` plus one (`000` is air): `blocks/00.png` is `001`,
-`blocks/11.png` is `012`, and the end sign is `ENDTILE`. `catalog.js`
+`blocks/11.png` is `012`. The columns of the block entities (below) are
+reserved ids, no longer paintable. `catalog.js`
 deliberately omits the lucky, gold and bronze blocks, the diamond, silver,
 cloud and start blocks and the `interactives/*_flag.png` sprites: they were
 dropped from `textures/`, and an id handed out for one would mean a block
@@ -233,12 +236,31 @@ that no longer exists. To add a block, add its column to the blocks sheet in
 
 **Interactives are entities, not tiles.** A pizza, coin or soda is an
 entity definition with a script, dragged into place like an enemy; the palette
-only keeps them in their own group. Levels that still hold them as tile ids
-43-46 in `block_data` are converted on
-open by `items()` in `lvl.js`, and ids 43-46 stay reserved so they are never
-handed to a block. Their scripts use an `_item` suffix (`coin_item`) where
-enemies use `_ai` (`chapeleira_ai`); both are built-in script names, not
-paths into the archive.
+only keeps them in their own group. Their scripts use an `_item` suffix
+(`coin_item`) where the older enemies use `_ai` (`chapeleira_ai`); `planta`
+and the block entities use `.lua` names, as the player does.
+
+**Some blocks are entities too.** The exclamation (`exclamation`, once tile
+4), arrow (`arrow`, 5), ice exclamation (`ice_exclamation`, 9) and end flag
+(`end`, 12, `ENDDEF`) blocks are `BLOCKENTS` in `catalog.js`: entities in
+every way (dragged, never painted; scripted), but listed among the blocks in
+the palette, in block-id order. Both exclamation blocks share
+`exclamation_block.lua`; the end flag's is `flag_end.lua`. The arrow has no
+behaviour, but `validate()` refuses an empty script name, so its script is
+`scripts/arrow_block.lua`, an empty file the level carries: `supplyscript()`
+(`app.js`) creates it when a definition first points at it (`App.usedef()`,
+`Panel.assign()`), and `tileents()` (`lvl.js`) when converting a level.
+`review()` (both copies) wants exactly one `end` entity.
+
+**An unused built-in script is deleted.** `prunescripts()` (`app.js`), run by
+`Undo.end()` inside the step being closed, removes a built-in's level script
+once no definition points at it - the last arrow removed, or its definition
+reassigned - so one undo brings back both. Only while the file is still empty:
+one the user has written into, and any script of the user's own, stays.
+
+Levels that still hold any of these as tile ids in `block_data` (`ENTTILE`:
+4, 5, 9, 12, 43-45) are converted on open by `tileents()`, and those ids, with
+46, stay reserved so they are never handed to a block.
 
 **A script belongs to a definition, not to an entity.** The schema has no
 per-entity script field, so assigning one moves every entity of that kind. The
@@ -564,7 +586,7 @@ additions were needed for the app to be usable:
 - A status bar showing the hovered cell, the last message or error.
 - `#warnbar`, a one-line strip docked over the status bar's own left span
   (`#stage`'s width, not the full window) whenever `lvl.js`'s `review()` has
-  something to say (missing/duplicate start-end blocks, dangling script
+  something to say (a missing/duplicate player or end flag, dangling script
   references, out-of-bounds entities, unused definitions/scripts). Every
   current warning is joined onto that one line (`App.setwarnings()`,
   `app.js`) rather than listed one per row, since unlike the inspector view it

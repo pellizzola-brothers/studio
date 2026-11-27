@@ -99,16 +99,15 @@ function validate(j)
 }
 
 /* Semantic checks beyond validate(): things a level needs to be playable
- * (a player, one end block), but that are not malformed data,
+ * (a player, one end flag), but that are not malformed data,
  * so a level failing them must still be allowed to save - an author mid-build
- * legitimately has no end block yet.  Returns warning strings; empty means
+ * legitimately has no end flag yet.  Returns warning strings; empty means
  * clean.  Takes the whole document, not just json, because "a definition's
  * script is missing" and "a script is unused" both need doc.scripts. */
 function review(doc)
 {
 	const l = doc.json.level;
 	const w = [];
-	let ends = 0;
 
 	/* VIS-17: a 3-digit id validate() already accepts as *shape*-valid can
 	 * still name no block this build's catalog.js knows about (a level
@@ -118,11 +117,9 @@ function review(doc)
 	const knownblocks = new Set(cat.BLOCKS.map(b => String(b.id).padStart(3, '0')));
 	const unknownblocks = new Set();
 	for (const row of l.block_data)
-		for (const id of row) {
-			if (id === String(cat.ENDTILE).padStart(3, '0')) ends++;
+		for (const id of row)
 			if (id !== '000' && !knownblocks.has(id))
 				unknownblocks.add(id);
-		}
 	for (const id of unknownblocks)
 		w.push('block id ' + id + ' is not in this build\'s catalog');
 
@@ -132,10 +129,11 @@ function review(doc)
 	else if (players > 1)
 		w.push(players + ' player entities placed; only one is allowed');
 
+	const ends = l.entities.filter(s => s.def === cat.ENDDEF).length;
 	if (ends === 0)
-		w.push('no end block placed (tile ' + cat.ENDTILE + ' is required)');
+		w.push('no end flag placed (the goal is required)');
 	else if (ends > 1)
-		w.push(ends + ' end blocks placed; tile ' + cat.ENDTILE + ' must be unique');
+		w.push(ends + ' end flags placed; only one is allowed');
 
 	for (const d of l.entity_definitions)
 		if (d.script.startsWith('scripts/') && doc.scripts[d.script] === undefined)
@@ -199,7 +197,7 @@ function review(doc)
 /* Old levels stored one flat "data" array instead of rows, and predate the
  * entity fields.  Reshape in place so they still open.  The old preset
  * "backgrounds" field is dropped: background.png replaced it. */
-function migrate(j)
+function migrate(j, scripts = {})
 {
 	const l = j && j.level;
 	if (!l)
@@ -226,7 +224,7 @@ function migrate(j)
 		l.entities = [];
 	delete l.backgrounds;
 
-	items(l);
+	tileents(l, scripts);
 	sprites(l);
 	return j;
 }
@@ -298,7 +296,7 @@ function defsin(l)
 
 /* The reverse of sizesout()'s position half: a disk pos is [col, row] in
  * block cells, and becomes world pixels here. Runs before migrate(), so the
- * pixels items() adds for a legacy level are never scaled a second time.
+ * pixels tileents() adds for a legacy level are never scaled a second time.
  * Any integer is accepted, out-of-bounds included - review() warns about
  * those, and refusing them here would leave a saved level unopenable. */
 function posin(l)
@@ -319,7 +317,7 @@ function posin(l)
 }
 
 /* The reverse of sizesout()'s entity half: each entity's [n, n] becomes its
- * size. An entity written without one (items() adds them) takes cat.ENTSIZE.
+ * size. An entity written without one (tileents() adds them) takes cat.ENTSIZE.
  * A definition written without a frame (before frame existed) takes its frame
  * from its first entity, since the size was all it ever had then.
  * ponytail: memory and the renderer are square-only (one edge per entity), so
@@ -349,23 +347,25 @@ function sizesin(l)
 	return errs;
 }
 
-/* Lift any leftover interactive tiles out of block_data and into entities. */
-function items(l)
+/* Lift any tiles that are entities now (cat.ENTTILE) out of block_data and into
+ * entities.  A definition whose script is a level path (the arrow's) gets that
+ * file, empty, in `scripts` if the level lacks it. */
+function tileents(l, scripts)
 {
 	const have = new Set(l.entity_definitions.map(d => d.id));
 
 	for (let y = 0; y < l.block_data.length; y++) {
 		const row = l.block_data[y];
 		for (let x = 0; x < cat.W; x++) {
-			const id = cat.ITEMTILE[+row[x]];
+			const id = cat.ENTTILE[+row[x]];
 			if (!id)
 				continue;
 			row[x] = '000';
 			if (!have.has(id)) {
-				l.entity_definitions.push({
-					id: id,
-					script: cat.ITEMS.find(i => i.id === id).script
-				});
+				const {script} = cat.BUILTINS.find(i => i.id === id);
+				if (script.startsWith('scripts/') && scripts[script] === undefined)
+					scripts[script] = '';
+				l.entity_definitions.push({id: id, script: script});
 				have.add(id);
 			}
 			l.entities.push({def: id, pos: [x * cat.B, y * cat.B]});
@@ -457,7 +457,7 @@ function read(p)
 		unscenes(lv);
 	const deferrs = lv ? defsin(lv) : [];
 	const poserrs = lv ? posin(lv) : [];
-	migrate(doc.json);
+	migrate(doc.json, doc.scripts);
 	const errs = deferrs.concat(poserrs, lv ? sizesin(lv) : [], validate(doc.json));
 	if (errs.length)
 		fail('invalid level.json in ' + p + ':', errs);

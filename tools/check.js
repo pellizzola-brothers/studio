@@ -90,8 +90,31 @@ async function roundtrip()
 	console.log('round trip: blank() -> write() -> read() is lossless');
 }
 
+/* Tiles that became entities are converted on open, and the arrow's empty
+ * script comes with them. */
+async function tileentities()
+{
+	const tmp = path.join(os.tmpdir(), 'pb-check-tiles-' + process.pid);
+	const row = new Array(lvl.W).fill('000');
+	row.splice(0, 4, '004', '005', '009', '012');
+	fs.writeFileSync(tmp + '.json', JSON.stringify({level: {block_data: [row]}}));
+	const doc = lvl.read(tmp + '.json');
+	await lvl.write(tmp + '.lvl', doc);
+	const back = lvl.read(tmp + '.lvl');
+	fs.unlinkSync(tmp + '.json');
+	fs.unlinkSync(tmp + '.lvl');
+	const l = back.json.level;
+	assert(l.block_data[0].every(id => id === '000'), 'entity tiles were left in block_data');
+	assert.deepStrictEqual(l.entities.map(e => e.def), ['exclamation', 'arrow', 'ice_exclamation', 'end']);
+	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row]), [['exclamation_block.lua', 8],
+		['scripts/arrow_block.lua', 9], ['exclamation_block.lua', 10], ['flag_end.lua', 11]]);
+	assert.strictEqual(back.scripts['scripts/arrow_block.lua'], '', 'the arrow\'s empty script is missing');
+	assert(!lvl.review(back).some(w => /end flag|script/.test(w)), 'converted level has end or script warnings');
+	console.log('tile entities: legacy tiles 4, 5, 9, 12 open as entities');
+}
+
 (async () => {
-	for (const check of [collisions, roundtrip]) {
+	for (const check of [collisions, roundtrip, tileentities]) {
 		try {
 			await check();
 		} catch (e) {

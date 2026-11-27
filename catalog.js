@@ -10,10 +10,10 @@
  * Nothing here may name a file textures/ no longer ships. */
 'use strict';
 
-/* ENDTILE, PLACEHOLDER, BLANKDEF, tex, ready and the sheet helpers are
+/* ENDDEF, PLACEHOLDER, BLANKDEF, tex, ready and the sheet helpers are
  * consumed by app.js, grid.js and panel.js in the renderer's shared global
  * scope (CLAUDE.md), not by this file itself. */
-/* exported ENDTILE, PLACEHOLDER, BLANKDEF, tex, ready, pngimage, artof, checksheets */
+/* exported ENDDEF, PLACEHOLDER, BLANKDEF, tex, ready, pngimage, artof, checksheets */
 
 const B = 100;		/* world pixels per block: part of the format */
 const W = 540;		/* entries per block_data row */
@@ -23,18 +23,26 @@ const BLOCKS = [
 	{id:  1, name: 'brick',                 file: 'blocks/00.png'},
 	{id:  2, name: 'floor block',           file: 'blocks/01.png'},
 	{id:  3, name: 'ice floor block',       file: 'blocks/02.png'},
-	{id:  4, name: 'exclamation block',     file: 'blocks/03.png'},
-	{id:  5, name: 'arrow',                 file: 'blocks/04.png'},
 	{id:  6, name: 'sponge',                file: 'blocks/05.png'},
 	{id:  7, name: 'gravel',                file: 'blocks/06.png'},
 	{id:  8, name: 'frozen floor block',    file: 'blocks/07.png'},
-	{id:  9, name: 'ice exclamation block', file: 'blocks/08.png'},
 	{id: 10, name: 'note block',            file: 'blocks/09.png'},
-	{id: 11, name: 'sand',                  file: 'blocks/10.png'},
-	{id: 12, name: 'end sign',              file: 'blocks/11.png'}
+	{id: 11, name: 'sand',                  file: 'blocks/10.png'}
 ];
 
-const ENDTILE = 12;	/* the unique goal block; review() in lvl.js and app.js count it */
+/* Blocks that are entities: dragged into place and scripted like any other,
+ * but listed with the blocks in the palette, at `tile`'s place among them.
+ * `tile` is the block id each one was once, and its column in blocks.png.
+ * The arrow does nothing, but a definition's script may not be empty, so its
+ * script is an empty file the level itself carries (App.usedef(), lvl.js). */
+const BLOCKENTS = [
+	{id: 'exclamation',     name: 'exclamation block',     tile: 4,  script: 'exclamation_block.lua',   file: 'blocks/03.png', sheet: 'builtin', row: 8,  frame: 32},
+	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'scripts/arrow_block.lua', file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32},
+	{id: 'ice_exclamation', name: 'ice exclamation block', tile: 9,  script: 'exclamation_block.lua',   file: 'blocks/08.png', sheet: 'builtin', row: 10, frame: 32},
+	{id: 'end',             name: 'end flag',              tile: 12, script: 'flag_end.lua',            file: 'blocks/11.png', sheet: 'builtin', row: 11, frame: 32}
+];
+
+const ENDDEF = 'end';	/* the unique goal; review() in lvl.js and app.js count it */
 
 /* Interactives are entities, not tiles: they are dragged into place and carry a
  * script like any other entity.  The palette keeps them in their own group. */
@@ -44,10 +52,13 @@ const ITEMS = [
 	{id: 'soda',  script: 'soda_item',  file: 'interactives/energy_drink/00.png', sheet: 'builtin', row: 5, frame: 32}
 ];
 
-/* They were tile ids 43-46 once.  Levels written back then are converted on
- * load, so the ids stay reserved and must not be handed to a block.  46 (star)
- * lost its sprite and entity, so it is no longer converted; review() flags it. */
-const ITEMTILE = {43: 'pizza', 44: 'coin', 45: 'soda'};
+/* Block ids that are entities now: the interactives were 43-45 once, and
+ * BLOCKENTS name their own.  Levels holding them are converted on load, so the
+ * ids stay reserved and must not be handed to a block.  46 (star) lost its
+ * sprite and entity, so it is not converted; review() flags it. */
+const ENTTILE = {43: 'pizza', 44: 'coin', 45: 'soda'};
+for (const e of BLOCKENTS)
+	ENTTILE[e.tile] = e.id;
 
 /* Built-in entity definitions.  `script` is a bare name: the game resolves it
  * against its own script table.  Custom definitions instead carry a path into
@@ -57,12 +68,12 @@ const SPRITEPX = 32;		/* the edge a block or entity sprite is authored at: drawn
 const ENTSIZE = 32;		/* the edge, in sprite pixels, of a newly placed entity */
 
 /* Where each built-in sprite sits in the sheets the game reads.  `row` is
- * the n-th run of non-transparent pixel rows in textures/sheets/entities.png
- * (top to bottom; sheetrows() below finds them), or 0 in player.png; `frame`
- * is the edge of that row's cell, the largest sprite in it.  Which row is
- * which entity is a contract, like a block id and its column in the block
- * sheet - pixels cannot say it - so checksheets() only *verifies* the table
- * against the real sheet.  Sprites are still drawn from `file`. */
+ * the n-th row textures/convert.py packs into sheets/entities.png (top to
+ * bottom), or 0 in player.png; `frame` is the edge of that row's cell, the
+ * largest sprite in it.  Which row is which entity is a contract, like a
+ * block id and its column in the block sheet - pixels cannot say it - so
+ * checksheets() only *verifies* the table against the real sheet.  Sprites are
+ * still drawn from `file`.  BLOCKENTS and ITEMS carry the same fields. */
 const ENTS = [
 	/* Each character/enemy is a directory of frames now; 00.png is the idle
 	 * one.  characters/pellizzola/ was leandro.png, the canonical player sprite
@@ -73,8 +84,12 @@ const ENTS = [
 	{id: 'chapeleira', script: 'chapeleira_ai', file: 'enemies/chapeleira/00.png', sheet: 'builtin', row: 1, frame: 32},
 	{id: 'pranta',     script: 'pranta_ai',     file: 'enemies/pranta/00.png',     sheet: 'builtin', row: 2, frame: 32},
 	{id: 'pinguim',    script: 'pinguim_ai',    file: 'enemies/tux/00.png',        sheet: 'builtin', row: 3, frame: 32},
-	{id: 'bullet',     script: 'bullet_ai',     file: 'enemies/bullet/00.png',     sheet: 'builtin', row: 0, frame: 32}
+	{id: 'bullet',     script: 'bullet_ai',     file: 'enemies/bullet/00.png',     sheet: 'builtin', row: 0, frame: 32},
+	{id: 'planta',     script: 'planta.lua',    file: 'characters/plant/00.png',   sheet: 'builtin', row: 7, frame: 32}
 ];
+
+/* Every built-in definition, whatever palette group lists it. */
+const BUILTINS = ENTS.concat(ITEMS, BLOCKENTS);
 
 /* The three values a definition's `sheet` may take: the game's own entity
  * sheet, the player's sheet, or sheet.png at the root of the level's archive.
@@ -95,7 +110,7 @@ for (const t of BLOCKS)
 	tiles.set(t.id, t);
 
 const entdefs = new Map();	/* definition id -> catalog entry */
-for (const e of ENTS.concat(ITEMS))
+for (const e of BUILTINS)
 	entdefs.set(e.id, e);
 
 /* The {sheet, row, frame} a built-in definition is written with; anything
@@ -173,41 +188,14 @@ function artof(id, defs)
 	const d = defs.find(v => v.id === id);
 	if (d && d.sheet === 'custom')
 		return {custom: d};
-	return (d && ENTS.concat(ITEMS).find(e => e.sheet === d.sheet && e.row === d.row)) ||
+	return (d && BUILTINS.find(e => e.sheet === d.sheet && e.row === d.row)) ||
 		{file: PLACEHOLDER};
 }
 
-/* The rows of a decoded sheet: each run of pixel rows holding anything
- * non-transparent, top to bottom, as {y, h}. */
-function sheetrows(im)
-{
-	const w = im.naturalWidth, h = im.naturalHeight;
-	const c = document.createElement('canvas');
-	c.width = w;
-	c.height = h;
-	const g = c.getContext('2d', {willReadFrequently: true});
-	g.drawImage(im, 0, 0);
-	const px = g.getImageData(0, 0, w, h).data;
-	const rows = [];
-	let start = -1;
-
-	for (let y = 0; y <= h; y++) {
-		let any = false;
-		for (let x = 0; y < h && x < w && !any; x++)
-			any = px[(y * w + x) * 4 + 3] !== 0;
-		if (any && start < 0)
-			start = y;
-		else if (!any && start >= 0) {
-			rows.push({y: start, h: y - start});
-			start = -1;
-		}
-	}
-	return rows;
-}
-
-/* Reads each built-in sheet and checks the rows ENTS/ITEMS claim against it:
- * as many rows as the table names, each no taller than its `frame`.  Resolves
- * to a list of problems, empty when the table and the sheets agree. */
+/* Reads each built-in sheet and checks it holds the rows ENTS, ITEMS and
+ * BLOCKENTS claim.  Only the size can be checked: a full-bleed block sprite
+ * leaves no transparent gap between its row and the next.  Resolves to a list
+ * of problems, empty when the table and the sheets agree. */
 async function checksheets()
 {
 	const out = [];
@@ -221,19 +209,14 @@ async function checksheets()
 			out.push(SHEETFILES[kind] + ' did not load');
 			continue;
 		}
-		const want = ENTS.concat(ITEMS).filter(e => e.sheet === kind);
-		const rows = sheetrows(im);
-		const named = Math.max(0, ...want.map(e => e.row + 1));
-		/* Rows past the last one named are fine: textures/convert.py also packs
-		 * art the catalog does not place (characters/plant), at the end. */
-		if (rows.length < named)
-			out.push(SHEETFILES[kind] + ' has ' + rows.length + ' rows, catalog.js names ' + named);
-		for (const e of want)
-			if (!rows[e.row] || rows[e.row].h > e.frame)
-				out.push(e.id + ': row ' + e.row + ' of ' + SHEETFILES[kind] + ' does not fit ' + e.frame + 'px');
-		/* The blocks sheet is one row, one SPRITEPX column per block, in BLOCKS' order. */
-		if (kind === 'blocks' && im.naturalWidth !== BLOCKS.length * SPRITEPX)
-			out.push(SHEETFILES[kind] + ' is ' + im.naturalWidth + 'px wide, catalog.js names ' + BLOCKS.length + ' blocks');
+		/* Rows stack, so the named ones need the sum of their frames. */
+		const need = BUILTINS.filter(e => e.sheet === kind).reduce((h, e) => h + e.frame, 0);
+		if (im.naturalHeight < need)
+			out.push(SHEETFILES[kind] + ' is ' + im.naturalHeight + 'px tall, catalog.js names ' + need);
+		/* The blocks sheet is one row, one SPRITEPX column per block id, entities' former ids included. */
+		const cols = BLOCKS.length + BLOCKENTS.length;
+		if (kind === 'blocks' && im.naturalWidth !== cols * SPRITEPX)
+			out.push(SHEETFILES[kind] + ' is ' + im.naturalWidth + 'px wide, catalog.js names ' + cols + ' blocks');
 	}
 	return out;
 }
@@ -241,5 +224,5 @@ async function checksheets()
 /* lvl.js pulls the tables in from the main process; the renderer loads this as
  * a plain script and picks the same names up as globals. */
 if (typeof module !== 'undefined' && module.exports)
-	module.exports = {B, W, H, BLOCKS, ITEMS, ENTS, BGFILE, ITEMTILE, ENDTILE, PLAYER_DEF, ENTSIZE, SPRITEPX,
+	module.exports = {B, W, H, BLOCKS, ITEMS, ENTS, BLOCKENTS, BUILTINS, BGFILE, ENTTILE, ENDDEF, PLAYER_DEF, ENTSIZE, SPRITEPX,
 		SHEETKINDS, spriteof, pngsize};

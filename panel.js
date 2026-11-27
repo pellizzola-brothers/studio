@@ -102,9 +102,13 @@ Panel.palette = function ()
 	el.setAttribute('aria-labelledby', 'hdr-items');
 	const items = [];
 
+	/* Tile blocks and entity blocks together, in block sheet column order. */
+	const blocks = BLOCKS.map(t => [t.id, ['block', t.id, t.name, t.file]])
+		.concat(BLOCKENTS.map(e => [e.tile, ['entity', e.id, e.name, e.file]]))
+		.sort((a, b) => a[0] - b[0]);
 	group(el, items, 'blocks', [
 		['block', 0, 'air (eraser)', null],
-		...BLOCKS.map(t => ['block', t.id, t.name, t.file])
+		...blocks.map(b => b[1])
 	]);
 	group(el, items, 'items', ITEMS.map(t => ['entity', t.id, t.id, t.file]));
 	group(el, items, 'entities', [
@@ -128,8 +132,8 @@ Panel.palette = function ()
 };
 
 /* UX-06: the same display name each palette cell already uses for its own
- * title/aria-label - block 0 is "air (eraser)", a plain block is its own
- * catalog name, and an entity or item is its own id, "(custom)" appended
+ * title/aria-label - block 0 is "air (eraser)", a block (tile or entity) is its
+ * own catalog name, and any other entity or item is its own id, "(custom)" appended
  * for a definition the catalog does not know about (customdefs(), above). */
 function toolname()
 {
@@ -137,7 +141,8 @@ function toolname()
 
 	if (t.kind === 'block')
 		return t.id === 0 ? 'air (eraser)' : ((tiles.get(t.id) || {}).name || 'unknown');
-	return entdefs.has(t.id) ? t.id : t.id + ' (custom)';
+	const c = entdefs.get(t.id);
+	return c ? c.name || c.id : t.id + ' (custom)';
 }
 
 /* UX-07: `entries` is [kind, id, name, file] per cell; the whole group -
@@ -397,7 +402,7 @@ function levelview(p)
 function entityview(p, e)
 {
 	const defs = App.doc.json.level.entity_definitions;
-	const known = ENTS.concat(ITEMS).map(v => v.id)
+	const known = BUILTINS.map(v => v.id)
 		.concat(customdefs().map(d => d.id));
 
 	if (!known.includes(e.def))		/* a def the catalog never knew */
@@ -410,7 +415,8 @@ function entityview(p, e)
 	 * user who dragged a coin in from the "items" group should not read
 	 * "entity" back at them. A custom definition (never in ITEMS) still
 	 * reads "entity", unchanged. */
-	const title = ITEMS.some(v => v.id === e.def) ? 'item' : 'entity';
+	const title = ITEMS.some(v => v.id === e.def) ? 'item' :
+		BLOCKENTS.some(v => v.id === e.def) ? 'block' : 'entity';
 
 	/* The animations belong to the definition, so an entity shows its
 	 * definition's, the way it already shows the script. */
@@ -540,6 +546,7 @@ Panel.assign = function (def, path)
 		if (!d)
 			return;
 		d.script = path;
+		supplyscript(path);	/* back to the arrow's, after it was pruned */
 		App.touch();
 	}, 'assign script');
 	Panel.inspect();
@@ -551,7 +558,7 @@ Panel.assign = function (def, path)
  * sheet is chosen.  A built-in row has no fields - the catalog owns them. */
 function spritefields(d)
 {
-	const cat = ENTS.concat(ITEMS);
+	const cat = BUILTINS;
 	const hit = cat.find(e => e.sheet === d.sheet && e.row === d.row);
 	const custom = d.sheet === 'custom';
 	let h = '<label>sprite<select id="p_sprite">' +

@@ -17,6 +17,11 @@ const BUILTIN_ANIMATIONS = {
 	coin: {idle: {start: 0, frames: 1}},
 	soda: {idle: {start: 0, frames: 1}},
 	pizza: {idle: {start: 0, frames: 1}},
+	planta: {idle: {start: 0, frames: 1}},
+	exclamation: {idle: {start: 0, frames: 1}},
+	arrow: {idle: {start: 0, frames: 1}},
+	ice_exclamation: {idle: {start: 0, frames: 1}},
+	end: {idle: {start: 0, frames: 1}},
 	player: {idle: {start: 0, frames: 1}, die: {start: 1, frames: 1}, jump: {start: 2, frames: 1}, run: {start: 3, frames: 3}}
 };
 
