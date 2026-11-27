@@ -509,41 +509,8 @@ App.usedef = function (id)
 
 	const c = entdefs.get(id);
 	const anims = BUILTIN_ANIMATIONS[id];
-	const script = c ? c.script : id + '_ai';
-	defs.push({id: id, script: script, ...spriteof(id), ...(anims && {animations: anims})});
-	supplyscript(script);
+	defs.push({id: id, script: c ? c.script : id + '_ai', ...spriteof(id), ...(anims && {animations: anims})});
 };
-
-/* A built-in whose script is a level path (the arrow's, deliberately empty)
- * brings that file with it, when a definition first points there; one already
- * in the level is left as the user has it. */
-function supplyscript(path)
-{
-	if (path.startsWith('scripts/') && App.doc.scripts[path] === undefined &&
-			BUILTINS.some(c => c.script === path)) {
-		App.doc.scripts[path] = '';
-		sidebar();
-	}
-}
-
-/* supplyscript()'s counterpart: such a file goes with its last user.  It is
- * deleted once no definition points at it, but only while still empty - one the
- * user has written into is their work, and stays.  Undo.end() calls this, so
- * every edit is covered and the deletion undoes with the edit that caused it.
- * True if anything went.  (A bare built-in name is never a key of scripts.) */
-/* exported prunescripts */
-function prunescripts()
-{
-	const used = new Set(App.doc.json.level.entity_definitions.map(d => d.script));
-	let gone = false;
-
-	for (const {script} of BUILTINS)
-		if (App.doc.scripts[script] === '' && !used.has(script)) {
-			delete App.doc.scripts[script];
-			gone = true;
-		}
-	return gone;
-}
 
 /* App.usedef()'s own counterpart: a built-in definition exists only because
  * some entity of that kind was once placed, so once the last one is removed

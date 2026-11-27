@@ -245,18 +245,10 @@ and the block entities use `.lua` names, as the player does.
 (`end`, 12, `ENDDEF`) blocks are `BLOCKENTS` in `catalog.js`: entities in
 every way (dragged, never painted; scripted), but listed among the blocks in
 the palette, in block-id order. Both exclamation blocks share
-`exclamation_block.lua`; the end flag's is `flag_end.lua`. The arrow has no
-behaviour, but `validate()` refuses an empty script name, so its script is
-`scripts/arrow_block.lua`, an empty file the level carries: `supplyscript()`
-(`app.js`) creates it when a definition first points at it (`App.usedef()`,
-`Panel.assign()`), and `tileents()` (`lvl.js`) when converting a level.
-`review()` (both copies) wants exactly one `end` entity.
-
-**An unused built-in script is deleted.** `prunescripts()` (`app.js`), run by
-`Undo.end()` inside the step being closed, removes a built-in's level script
-once no definition points at it - the last arrow removed, or its definition
-reassigned - so one undo brings back both. Only while the file is still empty:
-one the user has written into, and any script of the user's own, stays.
+`exclamation_block.lua`; the end flag's is `flag_end.lua`. The arrow's is
+`arrow_block.lua`, built in like the others although it does nothing, since
+`validate()` refuses an empty script name. `review()` (both copies) wants
+exactly one `end` entity.
 
 Levels that still hold any of these as tile ids in `block_data` (`ENTTILE`:
 4, 5, 9, 12, 43-45) are converted on open by `tileents()`, and those ids, with

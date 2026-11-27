@@ -32,12 +32,10 @@ const BLOCKS = [
 
 /* Blocks that are entities: dragged into place and scripted like any other,
  * but listed with the blocks in the palette, at `tile`'s place among them.
- * `tile` is the block id each one was once, and its column in blocks.png.
- * The arrow does nothing, but a definition's script may not be empty, so its
- * script is an empty file the level itself carries (App.usedef(), lvl.js). */
+ * `tile` is the block id each one was once, and its column in blocks.png. */
 const BLOCKENTS = [
 	{id: 'exclamation',     name: 'exclamation block',     tile: 4,  script: 'exclamation_block.lua',   file: 'blocks/03.png', sheet: 'builtin', row: 8,  frame: 32},
-	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'scripts/arrow_block.lua', file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32},
+	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'arrow_block.lua',         file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32},
 	{id: 'ice_exclamation', name: 'ice exclamation block', tile: 9,  script: 'exclamation_block.lua',   file: 'blocks/08.png', sheet: 'builtin', row: 10, frame: 32},
 	{id: 'end',             name: 'end flag',              tile: 12, script: 'flag_end.lua',            file: 'blocks/11.png', sheet: 'builtin', row: 11, frame: 32}
 ];

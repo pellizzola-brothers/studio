@@ -90,8 +90,8 @@ async function roundtrip()
 	console.log('round trip: blank() -> write() -> read() is lossless');
 }
 
-/* Tiles that became entities are converted on open, and the arrow's empty
- * script comes with them. */
+/* Tiles that became entities are converted on open, each with its built-in
+ * script, which adds no file to the level. */
 async function tileentities()
 {
 	const tmp = path.join(os.tmpdir(), 'pb-check-tiles-' + process.pid);
@@ -107,8 +107,8 @@ async function tileentities()
 	assert(l.block_data[0].every(id => id === '000'), 'entity tiles were left in block_data');
 	assert.deepStrictEqual(l.entities.map(e => e.def), ['exclamation', 'arrow', 'ice_exclamation', 'end']);
 	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row]), [['exclamation_block.lua', 8],
-		['scripts/arrow_block.lua', 9], ['exclamation_block.lua', 10], ['flag_end.lua', 11]]);
-	assert.strictEqual(back.scripts['scripts/arrow_block.lua'], '', 'the arrow\'s empty script is missing');
+		['arrow_block.lua', 9], ['exclamation_block.lua', 10], ['flag_end.lua', 11]]);
+	assert.deepStrictEqual(back.scripts, {}, 'a built-in script was written into the level');
 	assert(!lvl.review(back).some(w => /end flag|script/.test(w)), 'converted level has end or script warnings');
 	console.log('tile entities: legacy tiles 4, 5, 9, 12 open as entities');
 }

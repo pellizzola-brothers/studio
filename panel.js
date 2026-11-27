@@ -546,7 +546,6 @@ Panel.assign = function (def, path)
 		if (!d)
 			return;
 		d.script = path;
-		supplyscript(path);	/* back to the arrow's, after it was pruned */
 		App.touch();
 	}, 'assign script');
 	Panel.inspect();

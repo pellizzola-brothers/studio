@@ -197,7 +197,7 @@ function review(doc)
 /* Old levels stored one flat "data" array instead of rows, and predate the
  * entity fields.  Reshape in place so they still open.  The old preset
  * "backgrounds" field is dropped: background.png replaced it. */
-function migrate(j, scripts = {})
+function migrate(j)
 {
 	const l = j && j.level;
 	if (!l)
@@ -224,7 +224,7 @@ function migrate(j, scripts = {})
 		l.entities = [];
 	delete l.backgrounds;
 
-	tileents(l, scripts);
+	tileents(l);
 	sprites(l);
 	return j;
 }
@@ -348,9 +348,8 @@ function sizesin(l)
 }
 
 /* Lift any tiles that are entities now (cat.ENTTILE) out of block_data and into
- * entities.  A definition whose script is a level path (the arrow's) gets that
- * file, empty, in `scripts` if the level lacks it. */
-function tileents(l, scripts)
+ * entities. */
+function tileents(l)
 {
 	const have = new Set(l.entity_definitions.map(d => d.id));
 
@@ -362,10 +361,10 @@ function tileents(l, scripts)
 				continue;
 			row[x] = '000';
 			if (!have.has(id)) {
-				const {script} = cat.BUILTINS.find(i => i.id === id);
-				if (script.startsWith('scripts/') && scripts[script] === undefined)
-					scripts[script] = '';
-				l.entity_definitions.push({id: id, script: script});
+				l.entity_definitions.push({
+					id: id,
+					script: cat.BUILTINS.find(i => i.id === id).script
+				});
 				have.add(id);
 			}
 			l.entities.push({def: id, pos: [x * cat.B, y * cat.B]});
@@ -457,7 +456,7 @@ function read(p)
 		unscenes(lv);
 	const deferrs = lv ? defsin(lv) : [];
 	const poserrs = lv ? posin(lv) : [];
-	migrate(doc.json, doc.scripts);
+	migrate(doc.json);
 	const errs = deferrs.concat(poserrs, lv ? sizesin(lv) : [], validate(doc.json));
 	if (errs.length)
 		fail('invalid level.json in ' + p + ':', errs);
