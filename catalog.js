@@ -79,10 +79,10 @@ const ENTS = [
 	 * are the game's and predate the renames, so
 	 * only the files moved. */
 	{id: PLAYER_DEF, script: 'player.lua', file: 'characters/pellizzola/00.png', sheet: 'player',  row: 0, frame: 32},
-	{id: 'chapeleira', script: 'chapeleira_ai', file: 'enemies/chapeleira/00.png', sheet: 'builtin', row: 1, frame: 32},
-	{id: 'pranta',     script: 'pranta_ai',     file: 'enemies/pranta/00.png',     sheet: 'builtin', row: 2, frame: 32},
-	{id: 'pinguim',    script: 'pinguim_ai',    file: 'enemies/tux/00.png',        sheet: 'builtin', row: 3, frame: 32},
-	{id: 'bullet',     script: 'bullet_ai',     file: 'enemies/bullet/00.png',     sheet: 'builtin', row: 0, frame: 32},
+	{id: 'chapeleira', script: 'chapeleira.lua', file: 'enemies/chapeleira/00.png', sheet: 'builtin', row: 1, frame: 32},
+	{id: 'pranta',     script: 'pranta.lua',     file: 'enemies/pranta/00.png',     sheet: 'builtin', row: 2, frame: 32},
+	{id: 'pinguim',    script: 'pinguim.lua',    file: 'enemies/tux/00.png',        sheet: 'builtin', row: 3, frame: 32},
+	{id: 'bullet',     script: 'bullet.lua',     file: 'enemies/bullet/00.png',     sheet: 'builtin', row: 0, frame: 32},
 	{id: 'planta',     script: 'planta.lua',    file: 'characters/plant/00.png',   sheet: 'builtin', row: 7, frame: 32}
 ];
 
