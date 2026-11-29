@@ -86,7 +86,7 @@ level.lvl
         "information": {"name": "", "description": "", "author": "", "level_hash": "<sha-256 hex>"},
         "block_data": [["000", "001", "..."]],
         "entity_definitions": {"goomba": {"script": "goomba.lua", "sheet": "builtin", "row": 2, "frame": [32, 32], "animations": {"walk": {"start": 0, "frames": 4}}}},
-        "entities": [{"def": "chapeleira", "pos": [5, 10], "size": [32, 32]}]
+        "entities": [{"def": "chapeleira", "pos": [5, 10], "size": [32, 32], "collides": 1}]
     }
 }
 ```
@@ -261,6 +261,16 @@ make a new definition with `+` in the entities group. Assignment is available
 two ways: the `script` dropdown in the inspector, or `assign to <def>` in the
 file manager menu while an entity is selected. Both go through
 `Panel.assign()`.
+
+**Whether an entity collides is its own.** Each entity carries `collides`, the
+number `1` or `0` (never a boolean), on disk and in memory alike;
+`validate()` refuses anything else. `collidesof()` (`catalog.js`) gives a new
+entity its start value: `1`, except for a definition whose catalog entry says
+`collides: 0`, which among the built-ins is only the arrow. An entity written
+without the field (an older level, or a tile `tileents()` converts) is given
+that value by `migrate()` on open. The inspector's `collides` checkbox sets it
+per entity; changing an entity's definition moves a value still at the old
+definition's default to the new one's, and keeps one the user changed.
 
 **An entity always owns its cells.** Painting a block where an entity stands
 leaves air, and placing or moving an entity clears the blocks under its whole
@@ -634,7 +644,7 @@ own top corners at the same 26px, is the OS's to own now (`hiddenInset`/
 `titleBarOverlay`, `chrome.js`).
 
 The design's inspector shows `health`, `damage`, `hit position`. The schema has
-no home for per-entity properties — an entity is `{def, pos}` — so the
+no home for those — an entity is `{def, pos, size, collides}` — so the
 inspector edits what the format can actually store. Adding them means adding a
 field to the schema.
 

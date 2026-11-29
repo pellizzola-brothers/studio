@@ -13,7 +13,7 @@
 /* ENDDEF, PLACEHOLDER, BLANKDEF, tex, ready and the sheet helpers are
  * consumed by app.js, grid.js and panel.js in the renderer's shared global
  * scope (CLAUDE.md), not by this file itself. */
-/* exported ENDDEF, PLACEHOLDER, BLANKDEF, tex, ready, pngimage, artof, checksheets */
+/* exported ENDDEF, PLACEHOLDER, BLANKDEF, tex, ready, pngimage, artof, collidesof, checksheets */
 
 const B = 100;		/* world pixels per block: part of the format */
 const W = 540;		/* entries per block_data row */
@@ -35,7 +35,7 @@ const BLOCKS = [
  * `tile` is the block id each one was once, and its column in blocks.png. */
 const BLOCKENTS = [
 	{id: 'exclamation',     name: 'exclamation block',     tile: 4,  script: 'exclamation_block.lua',   file: 'blocks/03.png', sheet: 'builtin', row: 8,  frame: 32},
-	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'arrow_block.lua',         file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32},
+	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'arrow_block.lua',         file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32, collides: 0},
 	{id: 'ice_exclamation', name: 'ice exclamation block', tile: 9,  script: 'exclamation_block.lua',   file: 'blocks/08.png', sheet: 'builtin', row: 10, frame: 32},
 	{id: 'end',             name: 'end flag',              tile: 12, script: 'flag_end.lua',            file: 'blocks/11.png', sheet: 'builtin', row: 11, frame: 32}
 ];
@@ -117,6 +117,14 @@ function spriteof(id)
 {
 	const c = entdefs.get(id) || entdefs.get(BLANKDEF);
 	return {sheet: c.sheet, row: c.row, frame: c.frame};
+}
+
+/* The `collides` (1 or 0) a new entity of definition `id` starts with: 1,
+ * unless the catalog entry says otherwise. */
+function collidesof(id)
+{
+	const c = entdefs.get(id);
+	return c && c.collides === 0 ? 0 : 1;
 }
 
 /* Width and height of a PNG from its IHDR chunk, or null if `b` is not one.
@@ -223,4 +231,4 @@ async function checksheets()
  * a plain script and picks the same names up as globals. */
 if (typeof module !== 'undefined' && module.exports)
 	module.exports = {B, W, H, BLOCKS, ITEMS, ENTS, BLOCKENTS, BUILTINS, BGFILE, ENTTILE, ENDDEF, PLAYER_DEF, ENTSIZE, SPRITEPX,
-		SHEETKINDS, spriteof, pngsize};
+		SHEETKINDS, spriteof, collidesof, pngsize};

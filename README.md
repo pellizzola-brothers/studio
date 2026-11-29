@@ -175,7 +175,7 @@ level.lvl
       "chapeleira": { "script": "chapeleira_ai", "sheet": "builtin", "row": 1, "frame": [32, 32] }
     },
     "entities": [
-      { "def": "chapeleira", "pos": [5, 10], "size": [32, 32] }
+      { "def": "chapeleira", "pos": [5, 10], "size": [32, 32], "collides": 1 }
     ]
   }
 }
@@ -183,7 +183,7 @@ level.lvl
 
 **Block IDs** are three-digit strings: `"000"` is air, `"001"+` are blocks. See `catalog.js` for the full block registry.
 
-**A level is 540 columns wide**, split into 27 scenes of 20 columns × 12 rows. `scenes` holds only the scenes with something in them, each a flat row-major array; `pos` is `[column, row]` in blocks.
+**A level is 540 columns wide**, split into 27 scenes of 20 columns × 12 rows. `scenes` holds only the scenes with something in them, each a flat row-major array; `pos` is `[column, row]` in blocks. `collides` is `1` or `0`, set by the inspector's **collides** checkbox; it starts at `1` for everything but the arrow.
 
 **The background** is `background.png`. The inspector's **replace** button takes any common image format and converts it to PNG at the current background's size, either stretched (**resize**) or scaled to cover and trimmed (**crop**).
 

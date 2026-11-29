@@ -93,6 +93,8 @@ function validate(j)
 			e.push('entities[' + n + '].pos must be [x, y] in world pixels, on the block grid');
 		if (!Number.isInteger(s.size) || s.size < cat.SPRITEPX || s.size % cat.SPRITEPX)
 			e.push('entities[' + n + '].size must be a positive multiple of ' + cat.SPRITEPX);
+		if (s.collides !== 0 && s.collides !== 1)
+			e.push('entities[' + n + '].collides must be 1 or 0');
 	});
 
 	return e.slice(0, MAXERR);
@@ -226,6 +228,10 @@ function migrate(j)
 
 	tileents(l);
 	sprites(l);
+	/* Entities written before collides existed take their definition's. */
+	for (const e of l.entities)
+		if (e && e.collides === undefined)
+			e.collides = cat.collidesof(e.def);
 	return j;
 }
 

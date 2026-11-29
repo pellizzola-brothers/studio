@@ -922,6 +922,8 @@ li.editing { flex-wrap: wrap; align-items: flex-start; }
 /* GEO-08: "three lines of description" is the decision this field makes;
    48px (2.67 lines) was not a statement of it, just what fell out of one. */
 #props textarea { height: calc(var(--line-box) * 3); resize: vertical; }
+/* A checkbox sits beside its text, not stretched on a line above it. */
+#props input[type="checkbox"] { display: inline-block; width: auto; vertical-align: middle; accent-color: var(--acc); }
 #props .row { display: flex; gap: var(--space-3); }
 #props .row > * { flex: 1; }
 #props .row > .act { margin-top: 0; }
