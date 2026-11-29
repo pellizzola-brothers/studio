@@ -128,7 +128,7 @@ level.lvl
   cell down and right. The canvas draws it at `size * B / SPRITEPX` world
   pixels, the same scale-up a block's own 32px sprite gets, so a 32px entity
   fills one cell like a block does and a 64px one fills four (`grid.js`'s draw
-  loop). A new entity is `ENTSIZE` (32px) until its inspector changes it. Two
+  loop). A new entity is `ENTSIZE` (32px) until its inspector changes it, except that a definition whose sheet frame is larger (erick's 64px) starts at that frame (`newsize()`, `grid.js`). Two
   entities of one definition may differ (a double-size goomba is the same
   definition at `size` 64). A definition no entity uses is not written at all.
   `frame`'s edge is the row's square cell - the largest sprite in it - and frames
@@ -142,7 +142,7 @@ level.lvl
   left to right with no padding, and each row starts where the previous one
   ends. A lone file in a source list is a one-frame row. A row's frame `i` is therefore at `x = i * frame`, and its `row` is the
   folder's index among the rows packed, in that order (`ENTS`/`ITEMS`/
-  `BLOCKENTS` in `catalog.js`); a folder `convert.py` skips, like `enemies/erick`, takes none. The frame
+  `BLOCKENTS` in `catalog.js`). The frame
   offsets of the built-in animations live in `builtin_animations.js`, which
   `npm run map_animations` generates from those folders (each animation named
   after its folder; every built-in is `idle`, its 00 sprite, and a folder with
@@ -702,7 +702,7 @@ reference `Image` only because it is never called in the main process.
 **Always build texture URLs through `texurl()`** in `catalog.js`, which
 encodes each path segment; older texture names carried accents, spaces and
 `!`. Characters and enemies are now directories of frames
-(`enemies/tux/00.png`); the catalog uses `00.png`, the idle frame. The
+(`enemies/erick/00.png`); the catalog uses `00.png`, the idle frame. The
 library ships one backdrop (`backdrops/00.png`), the default `background.png`
 (`BGFILE`), and no `icons/`, so `PLACEHOLDER` is a character sprite.
 

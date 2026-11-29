@@ -170,11 +170,20 @@ function clearunder(e)
 			setblock(x, y, 0);
 }
 
-/* A new entity of definition `id` at `pos`, drawn at ENTSIZE until the
- * inspector changes it. */
-function newent(id, pos)
+/* The size a new entity of definition `id` starts at: its sheet frame when
+ * that is larger than ENTSIZE (erick's 64px), otherwise ENTSIZE. The
+ * definition may not exist yet on a first placement, so the catalog stands in. */
+function newsize(id)
 {
-	return {def: id, pos: pos, size: ENTSIZE};
+	const d = App.doc.json.level.entity_definitions.find(v => v.id === id) || entdefs.get(id);
+	return d && d.frame > ENTSIZE ? d.frame : ENTSIZE;
+}
+
+/* A new entity of definition `id` at `pos`, drawn at `size` until the
+ * inspector changes it. */
+function newent(id, pos, size)
+{
+	return {def: id, pos: pos, size: size};
 }
 
 /* An entity always wins the cell it stands on: painting under one leaves air.
@@ -958,11 +967,17 @@ Grid.kpaint = function ()
 		return;
 	}
 	if (Grid.tool.kind === 'entity') {
+		const size = newsize(Grid.tool.id);
+		const why = blocked(c.x, c.y, -1, size);
+		if (why) {
+			App.say(why, true);
+			return;
+		}
 		Undo.act(() => {
 			App.usedef(Grid.tool.id);
 			if (Grid.tool.id === PLAYER_DEF)
 				unplaceplayer();
-			elist().push(newent(Grid.tool.id, [c.x * B, c.y * B]));
+			elist().push(newent(Grid.tool.id, [c.x * B, c.y * B], size));
 			Grid.sel = elist().length - 1;
 			clearunder(elist()[Grid.sel]);
 			App.touch();
@@ -1047,11 +1062,17 @@ function ondown(ev)
 		 * creates one and the same gesture carries it to its cell. */
 		if (c.x < 0 || c.y < 0 || c.x >= W || c.y >= Grid.h)
 			return;
+		const size = newsize(Grid.tool.id);
+		const why = blocked(c.x, c.y, -1, size);
+		if (why) {
+			App.say(why, true);
+			return;
+		}
 		Undo.begin('place entity');
 		App.usedef(Grid.tool.id);
 		if (Grid.tool.id === PLAYER_DEF)
 			unplaceplayer();
-		elist().push(newent(Grid.tool.id, [c.x * B, c.y * B]));
+		elist().push(newent(Grid.tool.id, [c.x * B, c.y * B], size));
 		Grid.sel = elist().length - 1;
 		Grid.moving = true;
 		Grid.cursor(c);

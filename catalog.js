@@ -34,10 +34,10 @@ const BLOCKS = [
  * but listed with the blocks in the palette, at `tile`'s place among them.
  * `tile` is the block id each one was once, and its column in blocks.png. */
 const BLOCKENTS = [
-	{id: 'exclamation',     name: 'exclamation block',     tile: 4,  script: 'exclamation_block.lua',   file: 'blocks/03.png', sheet: 'builtin', row: 8,  frame: 32},
-	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'arrow_block.lua',         file: 'blocks/04.png', sheet: 'builtin', row: 9,  frame: 32, collides: 0},
-	{id: 'ice_exclamation', name: 'ice exclamation block', tile: 9,  script: 'exclamation_block.lua',   file: 'blocks/08.png', sheet: 'builtin', row: 10, frame: 32},
-	{id: 'end',             name: 'end flag',              tile: 12, script: 'flag_end.lua',            file: 'blocks/11.png', sheet: 'builtin', row: 11, frame: 32}
+	{id: 'exclamation',     name: 'exclamation block',     tile: 4,  script: 'exclamation_block.lua',   file: 'blocks/03.png', sheet: 'builtin', row: 9,  frame: 32},
+	{id: 'arrow',           name: 'arrow',                 tile: 5,  script: 'arrow_block.lua',         file: 'blocks/04.png', sheet: 'builtin', row: 10, frame: 32, collides: 0},
+	{id: 'ice_exclamation', name: 'ice exclamation block', tile: 9,  script: 'exclamation_block.lua',   file: 'blocks/08.png', sheet: 'builtin', row: 11, frame: 32},
+	{id: 'end',             name: 'end flag',              tile: 12, script: 'flag_end.lua',            file: 'blocks/11.png', sheet: 'builtin', row: 12, frame: 32}
 ];
 
 const ENDDEF = 'end';	/* the unique goal; review() in lvl.js and app.js count it */
@@ -45,9 +45,9 @@ const ENDDEF = 'end';	/* the unique goal; review() in lvl.js and app.js count it
 /* Interactives are entities, not tiles: they are dragged into place and carry a
  * script like any other entity.  The palette keeps them in their own group. */
 const ITEMS = [
-	{id: 'pizza', script: 'pizza_item', file: 'interactives/pizza/00.png',      sheet: 'builtin', row: 6, frame: 32},
-	{id: 'coin',  script: 'coin_item',  file: 'interactives/coin/00.png',       sheet: 'builtin', row: 4, frame: 32},
-	{id: 'soda',  script: 'soda_item',  file: 'interactives/energy_drink/00.png', sheet: 'builtin', row: 5, frame: 32}
+	{id: 'pizza', script: 'pizza_item', file: 'interactives/pizza/00.png',      sheet: 'builtin', row: 7, frame: 32},
+	{id: 'coin',  script: 'coin_item',  file: 'interactives/coin/00.png',       sheet: 'builtin', row: 5, frame: 32},
+	{id: 'soda',  script: 'soda_item',  file: 'interactives/energy_drink/00.png', sheet: 'builtin', row: 6, frame: 32}
 ];
 
 /* Block ids that are entities now: the interactives were 43-45 once, and
@@ -80,10 +80,11 @@ const ENTS = [
 	 * only the files moved. */
 	{id: PLAYER_DEF, script: 'player.lua', file: 'characters/pellizzola/00.png', sheet: 'player',  row: 0, frame: 32},
 	{id: 'chapeleira', script: 'chapeleira.lua', file: 'enemies/chapeleira/00.png', sheet: 'builtin', row: 1, frame: 32},
-	{id: 'pranta',     script: 'pranta.lua',     file: 'enemies/pranta/00.png',     sheet: 'builtin', row: 2, frame: 32},
-	{id: 'pinguim',    script: 'pinguim.lua',    file: 'enemies/tux/00.png',        sheet: 'builtin', row: 3, frame: 32},
+	{id: 'erick',      script: 'erick.lua',      file: 'enemies/erick/00.png',      sheet: 'builtin', row: 2, frame: 64},
+	{id: 'pranta',     script: 'pranta.lua',     file: 'enemies/pranta/00.png',     sheet: 'builtin', row: 3, frame: 32},
+	{id: 'pinguim',    script: 'pinguim.lua',    file: 'enemies/tux/00.png',        sheet: 'builtin', row: 4, frame: 32},
 	{id: 'bullet',     script: 'bullet.lua',     file: 'enemies/bullet/00.png',     sheet: 'builtin', row: 0, frame: 32},
-	{id: 'planta',     script: 'planta.lua',    file: 'characters/plant/00.png',   sheet: 'builtin', row: 7, frame: 32}
+	{id: 'planta',     script: 'planta.lua',    file: 'characters/plant/00.png',   sheet: 'builtin', row: 8, frame: 32}
 ];
 
 /* Every built-in definition, whatever palette group lists it. */

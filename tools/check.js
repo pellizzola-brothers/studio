@@ -109,8 +109,8 @@ async function tileentities()
 	const l = back.json.level;
 	assert(l.block_data[0].every(id => id === '000'), 'entity tiles were left in block_data');
 	assert.deepStrictEqual(l.entities.map(e => e.def), ['exclamation', 'arrow', 'ice_exclamation', 'end']);
-	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row, d.collides]), [['exclamation_block.lua', 8, 1],
-		['arrow_block.lua', 9, 0], ['exclamation_block.lua', 10, 1], ['flag_end.lua', 11, 1]]);
+	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row, d.collides]), [['exclamation_block.lua', 9, 1],
+		['arrow_block.lua', 10, 0], ['exclamation_block.lua', 11, 1], ['flag_end.lua', 12, 1]]);
 	assert.deepStrictEqual(back.scripts, {}, 'a built-in script was written into the level');
 	assert(!lvl.review(back).some(w => /end flag|script/.test(w)), 'converted level has end or script warnings');
 	console.log('tile entities: legacy tiles 4, 5, 9, 12 open as entities');
