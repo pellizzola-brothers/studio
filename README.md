@@ -172,10 +172,10 @@ level.lvl
     },
     "scenes": {"0": ["000", "001", "..."]},
     "entity_definitions": {
-      "chapeleira": { "script": "chapeleira_ai", "sheet": "builtin", "row": 1, "frame": [32, 32] }
+      "chapeleira": { "script": "chapeleira_ai", "sheet": "builtin", "row": 1, "frame": [32, 32], "collides": 1 }
     },
     "entities": [
-      { "def": "chapeleira", "pos": [5, 10], "size": [32, 32], "collides": 1 }
+      { "def": "chapeleira", "pos": [5, 10], "size": [32, 32] }
     ]
   }
 }
@@ -183,11 +183,13 @@ level.lvl
 
 **Block IDs** are three-digit strings: `"000"` is air, `"001"+` are blocks. See `catalog.js` for the full block registry.
 
-**A level is 540 columns wide**, split into 27 scenes of 20 columns × 12 rows. `scenes` holds only the scenes with something in them, each a flat row-major array; `pos` is `[column, row]` in blocks. `collides` is `1` or `0`, set by the inspector's **collides** checkbox; it starts at `1` for everything but the arrow.
+**A level is 540 columns wide**, split into 27 scenes of 20 columns × 12 rows. `scenes` holds only the scenes with something in them, each a flat row-major array; `pos` is `[column, row]` in blocks.
 
 **The background** is `background.png`. The inspector's **replace** button takes any common image format and converts it to PNG at the current background's size, either stretched (**resize**) or scaled to cover and trimmed (**crop**).
 
 **Blocks** live in `scenes`. **Enemies and collectibles** (pizza, coins, soda) are entities — dragged into place like the enemies, not painted as tiles. So are the arrow, both exclamation blocks and the end flag, which the palette still lists with the blocks.
+
+**Collision** is set per definition: `collides` is `1` or `0`, set by the inspector's **collides** checkbox for every entity of that kind. It starts at `1` for everything but the arrow.
 
 ## Workflow
 

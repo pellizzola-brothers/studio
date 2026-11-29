@@ -119,8 +119,8 @@ function spriteof(id)
 	return {sheet: c.sheet, row: c.row, frame: c.frame};
 }
 
-/* The `collides` (1 or 0) a new entity of definition `id` starts with: 1,
- * unless the catalog entry says otherwise. */
+/* The `collides` (1 or 0) a new definition `id` starts with: 1, unless the
+ * catalog entry says otherwise. */
 function collidesof(id)
 {
 	const c = entdefs.get(id);

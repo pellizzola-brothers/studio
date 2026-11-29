@@ -85,8 +85,8 @@ level.lvl
     "level": {
         "information": {"name": "", "description": "", "author": "", "level_hash": "<sha-256 hex>"},
         "block_data": [["000", "001", "..."]],
-        "entity_definitions": {"goomba": {"script": "goomba.lua", "sheet": "builtin", "row": 2, "frame": [32, 32], "animations": {"walk": {"start": 0, "frames": 4}}}},
-        "entities": [{"def": "chapeleira", "pos": [5, 10], "size": [32, 32], "collides": 1}]
+        "entity_definitions": {"goomba": {"script": "goomba.lua", "sheet": "builtin", "row": 2, "frame": [32, 32], "animations": {"walk": {"start": 0, "frames": 4}}, "collides": 1}},
+        "entities": [{"def": "chapeleira", "pos": [5, 10], "size": [32, 32]}]
     }
 }
 ```
@@ -107,8 +107,8 @@ level.lvl
   `"builtin"` (the textures repo's `sheets/entities.png`), `"player"`
   (`sheets/player.png`) or `"custom"` (`sheet.png` at the archive's root).
   Definitions are an object keyed by id, each `{script, sheet, row, frame,
-  animations}` (`sizesout()`/`defsin()` in `lvl.js` convert to and from the
-  flat array memory keeps). `frame` is `[n, n]`: the edge, in pixels, of one
+  animations, collides}` (`sizesout()`/`defsin()` in `lvl.js` convert to and
+  from the flat array memory keeps). `frame` is `[n, n]`: the edge, in pixels, of one
   sprite cell in the row. Memory holds it as `frame` too (`defsin()` refuses a
   non-square one, since the renderer is square-only). `animations` is an object
   keyed by name, each `{start, frames}`: `start` is the frame index along the
@@ -262,15 +262,17 @@ two ways: the `script` dropdown in the inspector, or `assign to <def>` in the
 file manager menu while an entity is selected. Both go through
 `Panel.assign()`.
 
-**Whether an entity collides is its own.** Each entity carries `collides`, the
-number `1` or `0` (never a boolean), on disk and in memory alike;
+**Collision belongs to a definition too.** Each definition carries `collides`,
+the number `1` or `0` (never a boolean), on disk and in memory alike;
 `validate()` refuses anything else. `collidesof()` (`catalog.js`) gives a new
-entity its start value: `1`, except for a definition whose catalog entry says
-`collides: 0`, which among the built-ins is only the arrow. An entity written
-without the field (an older level, or a tile `tileents()` converts) is given
-that value by `migrate()` on open. The inspector's `collides` checkbox sets it
-per entity; changing an entity's definition moves a value still at the old
-definition's default to the new one's, and keeps one the user changed.
+definition its start value: `1`, except for one whose catalog entry says
+`collides: 0`, which among the built-ins is only the arrow. A definition written
+without the field (an older level, or one `tileents()` adds) is given that value
+by `migrate()` on open, which also drops the per-entity `collides` the format
+briefly had. The `collides` checkbox in the entity and definition inspectors
+(`collidesfield()`, `panel.js`) sets it for every entity of that kind. Like a
+built-in's assigned script, it is pruned with the definition when the last
+entity of that kind is removed.
 
 **An entity always owns its cells.** Painting a block where an entity stands
 leaves air, and placing or moving an entity clears the blocks under its whole
@@ -644,7 +646,7 @@ own top corners at the same 26px, is the OS's to own now (`hiddenInset`/
 `titleBarOverlay`, `chrome.js`).
 
 The design's inspector shows `health`, `damage`, `hit position`. The schema has
-no home for those — an entity is `{def, pos, size, collides}` — so the
+no home for those — an entity is `{def, pos, size}` — so the
 inspector edits what the format can actually store. Adding them means adding a
 field to the schema.
 

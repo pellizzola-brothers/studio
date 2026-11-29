@@ -174,7 +174,7 @@ function clearunder(e)
  * inspector changes it. */
 function newent(id, pos)
 {
-	return {def: id, pos: pos, size: ENTSIZE, collides: collidesof(id)};
+	return {def: id, pos: pos, size: ENTSIZE};
 }
 
 /* An entity always wins the cell it stands on: painting under one leaves air.
@@ -930,7 +930,7 @@ Grid.duplicate = function ()
 		App.usedef(e.def);
 		if (e.def === PLAYER_DEF)
 			unplaceplayer();
-		elist().push({...e, pos: pos});
+		elist().push({def: e.def, pos: pos, size: e.size});
 		Grid.sel = elist().length - 1;
 		clearunder(elist()[Grid.sel]);
 		App.touch();

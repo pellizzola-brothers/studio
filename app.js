@@ -509,7 +509,7 @@ App.usedef = function (id)
 
 	const c = entdefs.get(id);
 	const anims = BUILTIN_ANIMATIONS[id];
-	defs.push({id: id, script: c ? c.script : id + '_ai', ...spriteof(id), ...(anims && {animations: anims})});
+	defs.push({id: id, script: c ? c.script : id + '_ai', ...spriteof(id), ...(anims && {animations: anims}), collides: collidesof(id)});
 };
 
 /* App.usedef()'s own counterpart: a built-in definition exists only because

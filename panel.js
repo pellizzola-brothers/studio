@@ -238,7 +238,7 @@ function newdef()
 	const script = App.newscript(id + '.lua');
 
 	Undo.act(() => {
-		defs.push({id: id, script: script, ...spriteof(BLANKDEF)});
+		defs.push({id: id, script: script, ...spriteof(BLANKDEF), collides: collidesof(id)});
 		/* Whatever was selected on the canvas before is not what "+" was
 		 * about - without this, Panel.inspect() below would keep showing
 		 * that entity instead of the definition just created. */
@@ -437,12 +437,11 @@ function entityview(p, e)
 		'<label>cell<input id="p_cell" value="' + Math.floor(e.pos[0] / B) + ', ' +
 			Math.floor(e.pos[1] / B) + '" disabled aria-disabled="true"></label>' +
 		'<label>size (px, whole cells)<input id="p_esize" type="number" min="' + SPRITEPX + '" step="' + SPRITEPX + '" value="' + e.size + '"></label>' +
-		'<label><input id="p_collides" type="checkbox"' + (e.collides ? ' checked' : '') +
-			'> collides</label>' +
 		'<h4>script</h4>' +
 		'<select id="p_script">' + scripts(e.def).map(v =>
 			'<option' + (v === script(e.def) ? ' selected' : '') + '>' + esc(v) +
 			'</option>').join('') + '</select>' +
+		(dd ? collidesfield(dd) : '') +
 		'<div class="hint">' + shared(e.def) + '</div>' +
 		(dd ? animview(dd) : '') +
 		'<button class="act" id="p_del">remove entity</button>';
@@ -452,9 +451,6 @@ function entityview(p, e)
 		if (ev.target.value === PLAYER_DEF)
 			unplaceplayer();
 		e.def = ev.target.value;
-		/* A collides still at the old definition's default follows the new one. */
-		if (e.collides === collidesof(old))
-			e.collides = collidesof(e.def);
 		App.usedef(e.def);
 		prunedef(old);
 		App.touch();
@@ -485,6 +481,8 @@ function entityview(p, e)
 			}, 'move entity');
 		};
 	$('p_script').onchange = ev => Panel.assign(e.def, ev.target.value);
+	if (dd)
+		collidesbind(dd);
 	if (dd && dd.sheet === 'custom')
 		animbind(dd);
 	$('p_esize').onchange = ev => {
@@ -504,10 +502,6 @@ function entityview(p, e)
 			Panel.inspect();
 		}, 'resize entity');
 	};
-	$('p_collides').onchange = ev => Undo.act(() => {
-		e.collides = ev.target.checked ? 1 : 0;
-		App.touch();
-	}, 'change entity collision');
 	$('p_del').onclick = () => Undo.act(() => {
 		App.doc.json.level.entities.splice(Grid.sel, 1);
 		prunedef(e.def);
@@ -561,6 +555,22 @@ Panel.assign = function (def, path)
 	App.say(def + ' -> ' + path);
 };
 
+/* collides belongs to the definition, like the script, so the entity and
+ * definition views share this checkbox. */
+function collidesfield(d)
+{
+	return '<label><input id="p_collides" type="checkbox"' + (d.collides ? ' checked' : '') +
+		'> collides</label>';
+}
+
+function collidesbind(d)
+{
+	$('p_collides').onchange = ev => Undo.act(() => {
+		d.collides = ev.target.checked ? 1 : 0;
+		App.touch();
+	}, 'change collision');
+}
+
 /* The inspector's sprite section for definition `d`: one select over every
  * built-in sprite plus "custom sheet", and row/frame fields once the custom
  * sheet is chosen.  A built-in row has no fields - the catalog owns them. */
@@ -600,6 +610,7 @@ function defview(p, id)
 		'<label>script<select id="p_script">' + scripts.map(s =>
 			'<option' + (s === d.script ? ' selected' : '') + '>' + esc(s) +
 			'</option>').join('') + '</select></label>' +
+		collidesfield(d) +
 		spritefields(d) +
 		'<button class="act" id="p_import">import sprite sheet…</button>' +
 		animview(d) +
@@ -622,6 +633,7 @@ function defview(p, id)
 		Panel.inspect();
 	}, 'rename definition');
 	$('p_script').onchange = ev => Panel.assign(d.id, ev.target.value);
+	collidesbind(d);
 	$('p_import').onclick = () => App.importsheet(d.id);
 	$('p_rm').onclick = () => Panel.removedef(d.id);
 

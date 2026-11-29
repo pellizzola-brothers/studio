@@ -75,6 +75,8 @@ function validate(j)
 			for (const [name, a] of Object.entries(d.animations))
 				if (!a || !Number.isInteger(a.start) || a.start < 0 || !Number.isInteger(a.frames) || a.frames < 1)
 					e.push('entity_definitions[' + n + '].animations.' + name + ' needs start of 0 or more and frames of 1 or more');
+		if (d.collides !== 0 && d.collides !== 1)
+			e.push('entity_definitions[' + n + '].collides must be 1 or 0');
 		if (defs.has(d.id))
 			e.push('duplicate entity definition "' + d.id + '"');
 		defs.add(d.id);
@@ -93,8 +95,6 @@ function validate(j)
 			e.push('entities[' + n + '].pos must be [x, y] in world pixels, on the block grid');
 		if (!Number.isInteger(s.size) || s.size < cat.SPRITEPX || s.size % cat.SPRITEPX)
 			e.push('entities[' + n + '].size must be a positive multiple of ' + cat.SPRITEPX);
-		if (s.collides !== 0 && s.collides !== 1)
-			e.push('entities[' + n + '].collides must be 1 or 0');
 	});
 
 	return e.slice(0, MAXERR);
@@ -228,10 +228,13 @@ function migrate(j)
 
 	tileents(l);
 	sprites(l);
-	/* Entities written before collides existed take their definition's. */
+	for (const d of l.entity_definitions)
+		if (d && typeof d === 'object' && d.collides === undefined)
+			d.collides = cat.collidesof(d.id);
+	/* collides was briefly written on each entity: drop it. */
 	for (const e of l.entities)
-		if (e && e.collides === undefined)
-			e.collides = cat.collidesof(e.def);
+		if (e)
+			delete e.collides;
 	return j;
 }
 
@@ -249,10 +252,11 @@ function sprites(l)
  * big that one entity is drawn. A definition's frame is different - the edge
  * of one sprite cell in its sheet row - and is the only size a definition has.
  * On disk entity_definitions is an object keyed by id, each {script, sheet,
- * row, frame: [n, n], animations}; memory keeps the array of flat {id, script,
- * sheet, row, frame, animations} the renderer reads. A definition no entity
- * uses has nowhere to keep its animations or frame on disk, so write() leaves
- * it out. Entities write size as a [n, n] pair, the way they write pos.
+ * row, frame: [n, n], animations, collides}; memory keeps the array of flat {id,
+ * script, sheet, row, frame, animations, collides} the renderer reads. A
+ * definition no entity uses has nowhere to keep its animations or frame on
+ * disk, so write() leaves it out. Entities write size as a [n, n] pair, the
+ * way they write pos.
  * A position is written in block cells, not world pixels: [0, 0] is the first
  * block of the first row. Memory keeps pixels, so posin() (below) is the
  * reverse. */
@@ -263,7 +267,7 @@ function sizesout(l)
 		entity_definitions: Object.fromEntries(l.entity_definitions
 			.filter(d => used.has(d.id))
 			.map(d => [d.id, {script: d.script, sheet: d.sheet, row: d.row,
-				frame: [d.frame, d.frame], ...(d.animations && {animations: d.animations})}])),
+				frame: [d.frame, d.frame], ...(d.animations && {animations: d.animations}), collides: d.collides}])),
 		entities: l.entities.map(e => ({
 			...e,
 			pos: e.pos.map(v => v / cat.B),
@@ -295,6 +299,8 @@ function defsin(l)
 			def.frame = f[0];
 		if (v && v.animations)
 			def.animations = v.animations;
+		if (v && v.collides !== undefined)
+			def.collides = v.collides;
 		return def;
 	});
 	return errs;

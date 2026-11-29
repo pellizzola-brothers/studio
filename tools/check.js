@@ -57,8 +57,8 @@ async function roundtrip()
 	doc.midi['midi/probe.mid'] = new Uint8Array([1, 2, 3, 4]);
 	/* A 1x1 PNG, and a definition that points into it. */
 	doc.sheet = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
-	doc.json.level.entity_definitions.push({id: 'probe', script: 'scripts/probe.lua', sheet: 'custom', row: 0, frame: 1});
-	doc.json.level.entities.push({def: 'probe', pos: [12000, 0], size: 32, collides: 0});	/* column 120 (x100), scene 6 */
+	doc.json.level.entity_definitions.push({id: 'probe', script: 'scripts/probe.lua', sheet: 'custom', row: 0, frame: 1, collides: 0});
+	doc.json.level.entities.push({def: 'probe', pos: [12000, 0], size: 32});	/* column 120 (x100), scene 6 */
 
 	/* NAT-19: lvl.write() is async now (done, see "Already completed"). */
 	await lvl.write(tmp, doc);
@@ -73,9 +73,9 @@ async function roundtrip()
 	assert.deepStrictEqual(Array.from(back.background), Array.from(doc.background), 'background.png did not round-trip');
 	assert.deepStrictEqual(wl.entities[0].size, [32, 32], 'entity size is not a [w, h] pair');
 	assert.deepStrictEqual(wl.entities[0].pos, [120, 0], 'entity pos is not in block cells');
-	assert.strictEqual(wl.entities[0].collides, 0, 'entity collides was not written');
+	assert.strictEqual(wl.entity_definitions.probe.collides, 0, 'definition collides was not written');
 	await assert.rejects(lvl.write(tmp, {...doc, json: {level: {...doc.json.level,
-		entities: [{...doc.json.level.entities[0], collides: true}]}}}), /collides must be 1 or 0/);
+		entity_definitions: [{...doc.json.level.entity_definitions[0], collides: true}]}}}), /collides must be 1 or 0/);
 	assert.deepStrictEqual(Array.from(back.sheet), Array.from(doc.sheet), 'sheet.png did not round-trip');
 	assert(Object.values(wl.scenes).every(a => a.length === lvl.H * 20), 'scene is not 12x20');
 
@@ -108,10 +108,9 @@ async function tileentities()
 	fs.unlinkSync(tmp + '.lvl');
 	const l = back.json.level;
 	assert(l.block_data[0].every(id => id === '000'), 'entity tiles were left in block_data');
-	assert.deepStrictEqual(l.entities.map(e => e.collides), [1, 0, 1, 1], 'only the arrow starts without collision');
 	assert.deepStrictEqual(l.entities.map(e => e.def), ['exclamation', 'arrow', 'ice_exclamation', 'end']);
-	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row]), [['exclamation_block.lua', 8],
-		['arrow_block.lua', 9], ['exclamation_block.lua', 10], ['flag_end.lua', 11]]);
+	assert.deepStrictEqual(l.entity_definitions.map(d => [d.script, d.row, d.collides]), [['exclamation_block.lua', 8, 1],
+		['arrow_block.lua', 9, 0], ['exclamation_block.lua', 10, 1], ['flag_end.lua', 11, 1]]);
 	assert.deepStrictEqual(back.scripts, {}, 'a built-in script was written into the level');
 	assert(!lvl.review(back).some(w => /end flag|script/.test(w)), 'converted level has end or script warnings');
 	console.log('tile entities: legacy tiles 4, 5, 9, 12 open as entities');
