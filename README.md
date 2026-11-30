@@ -172,7 +172,7 @@ level.lvl
     },
     "scenes": {"0": ["000", "001", "..."]},
     "entity_definitions": {
-      "chapeleira": { "script": "chapeleira_ai", "sheet": "builtin", "row": 1, "frame": [32, 32], "collides": 1 }
+      "chapeleira": { "script": "chapeleira.lua", "sheet": "builtin", "row": 1, "frame": [32, 32], "collides": 1 }
     },
     "entities": [
       { "def": "chapeleira", "pos": [5, 10], "size": [32, 32] }

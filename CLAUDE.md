@@ -101,7 +101,7 @@ level.lvl
   form still opens.
 - Tile blocks are the only thing in `block_data`. Enemies, interactives *and*
   the block entities (below) live in `entities`.
-- A built-in script is a bare name (`chapeleira_ai`, `flag_end.lua`); a
+- A built-in script is a bare name (`chapeleira.lua`, `flag_end.lua`); a
   level's own script is a path into the archive (`scripts/walker.lua`).
 - Every definition carries `sheet` and `row`, none empty. `sheet` is
   `"builtin"` (the textures repo's `sheets/entities.png`), `"player"`
@@ -236,9 +236,9 @@ that no longer exists. To add a block, add its column to the blocks sheet in
 
 **Interactives are entities, not tiles.** A pizza, coin or soda is an
 entity definition with a script, dragged into place like an enemy; the palette
-only keeps them in their own group. Their scripts use an `_item` suffix
-(`coin_item`) where the older enemies use `_ai` (`chapeleira_ai`); `planta`
-and the block entities use `.lua` names, as the player does.
+only keeps them in their own group. Their scripts are the game's own
+`scripts/*.lua` files (`pizza.lua`, `coin.lua`), named the same way as the
+enemies and the player.
 
 **Some blocks are entities too.** The exclamation (`exclamation`, once tile
 4), arrow (`arrow`, 5), ice exclamation (`ice_exclamation`, 9) and end flag
